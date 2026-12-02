@@ -105,6 +105,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .chips2{display:flex;gap:10px;overflow-x:auto;padding:6px 4px 12px}
 .chips2 i{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #ffffff22}
 .chips2 i.on{border-color:#fff;box-shadow:0 0 0 2px #0e0e11,0 0 0 4px var(--acc)}
+
+.chart{margin:6px 0 26px}
+.chart .hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.cgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.cc{position:relative;aspect-ratio:1/.95;border-radius:3px}
+.cc .hit{position:absolute;top:0;left:0;width:20px;height:20px}
+.cc .hit::before{content:'';position:absolute;top:6px;left:6px;width:8px;height:8px;border-radius:50%;background:var(--dot);opacity:.95}
+.cc.on{box-shadow:inset 0 0 0 2px var(--dot)}
+.cc.on .hit::before{top:4px;left:4px;width:14px;height:14px;content:'✓';background:var(--dot);color:var(--chip);font-size:10px;line-height:14px;text-align:center;font-weight:700}
+.crule{border:0;border-top:1px solid #4a4a52;margin:14px 0}
+#ctray{position:fixed;left:12px;right:12px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:10;display:none;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:#1f1f26f2;border:1px solid var(--line);backdrop-filter:blur(10px)}
+#ctray .strip{display:flex;flex:1;gap:4px;overflow:hidden}
+#ctray .strip i{width:26px;height:26px;border-radius:6px;flex:none;border:1px solid #ffffff22}
+#ctray button{padding:9px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:13px;white-space:nowrap}
+#ctray button.go{border-color:var(--acc);color:var(--acc)}
 </style>
 </head>
 <body>
@@ -442,7 +457,7 @@ let last='#e8c37a';
 const store={get(){try{return JSON.parse(localStorage.getItem('spectra.saved')||'[]')}catch(e){return[]}},
  set(v){try{localStorage.setItem('spectra.saved',JSON.stringify(v))}catch(e){}}};
 const go=h=>{location.hash=h};
-const tab=h=>{location.replace(h)};
+const tab=h=>{HOMEY=0;location.replace(h)};
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',1300)}
 function cp(t){try{if(window.Android){Android.copy(t)}else navigator.clipboard.writeText(t)}catch(e){}toast('Copied '+t)}
 const grid=items=>'<div class="grid">'+items.map(i=>`<div class="sw" onclick="go('#/color/${i.h.slice(1)}')"><i style="background:${i.h}"></i><b>${i.n}</b></div>`).join('')+'</div>';
@@ -459,9 +474,11 @@ function home(){
  <div class="feat" style="background:linear-gradient(135deg,#d9c7a3,#7aa6a1);margin-bottom:12px" onclick="go('#/tryon')"><b>Try on a real object</b><span>Photo or camera: see a color on your wall, box or product</span></div>
  <div class="duo"><div class="feat" style="background:linear-gradient(135deg,#e8c37a,#d98a6c)" onclick="go('#/feel')"><b>Feel a color</b><span>Start from a feeling</span></div><div class="feat" style="background:linear-gradient(135deg,#8fb8c9,#9a8fc9)" onclick="go('#/photo')"><b>From a photo</b><span>Pick and read colors</span></div></div>
  <div class="daily" onclick="go('#/color/${d.h.slice(1)}')"><i style="background:${d.h}"></i><div><div class="small mut">COLOR OF THE DAY</div><div class="serif" style="font-size:22px">${d.n}</div><div class="small mut">${d.h.toUpperCase()}</div></div></div>
+ ${chartBlock()}
+ <h2 class="serif" style="font-size:22px;margin:4px 0 12px">Collections</h2>
  ${COLS.map(c=>{const n=Math.min(14,c.items.length),cs=range(0,n-1,1).map(i=>c.items[Math.round(i*(c.items.length-1)/(n-1))].h);
   return `<div class="card" onclick="go('#/c/${c.id}')"><div class="strip" style="background:linear-gradient(90deg,${cs.join(',')})"></div><div class="body"><div class="t">${c.name}</div><div class="small mut">${c.note} · ${c.items.length}</div></div></div>`}).join('')}
- </div>`}
+ </div><div id="ctray"></div>`;chTray()}
 function search(v){
  v=v.trim().toLowerCase();const res=document.getElementById('res'),cols=document.getElementById('cols');
  if(!v){res.innerHTML='';cols.style.display='';return}
@@ -870,10 +887,43 @@ function toRender(){
  const ly=TO.layers[TO.sel];
  if(ly){const rr=Math.max(7,TO.w/70);cx.lineWidth=Math.max(2,TO.w/260);cx.strokeStyle='#000';cx.beginPath();cx.arc(ly.seed[0],ly.seed[1],rr+cx.lineWidth,0,7);cx.stroke();cx.strokeStyle='#fff';cx.beginPath();cx.arc(ly.seed[0],ly.seed[1],rr,0,7);cx.stroke()}}
 
+// Color chart: hue families as columns, lightness steps as rows
+let CHARTD=null;const CH={sel:[]};let HOMEY=0;
+function chartData(){
+ if(CHARTD)return CHARTD;
+ const rows=[[.92,.05],[.85,.09],[.77,.13],[.68,.17],[.58,.17],[.48,.15],[.37,.12]];
+ const secs=[];
+ for(let sct=0;sct<4;sct++){const sec=[];
+  for(let c=0;c<9;c++){const h=105-(sct*9+c)*10;sec.push(rows.map(r=>ok2hex(r[0],r[1],h)))}
+  secs.push(sec)}
+ const nh=[255,225,195,150,105,75,55,30,350],nrows=[[.94,.012],[.86,.02],[.77,.026],[.68,.03],[.58,.03],[.48,.028],[.36,.024]];
+ secs.push(nh.map(h=>nrows.map(r=>ok2hex(r[0],r[1],h))));
+ // sections are lists of columns; the grid reads row by row
+ CHARTD=secs.map(sec=>sec[0].map((_,r)=>sec.map(col=>col[r])));
+ return CHARTD}
+function chartBlock(){
+ const secs=chartData();
+ return `<div class="chart"><div class="hd"><h2 class="serif" style="font-size:22px;margin:0">Color chart</h2><span class="small mut">Tap a swatch · tap its dot to select</span></div>`+
+ secs.map(sec=>`<div class="cgrid">${sec.map(row=>row.map(hx=>{const k=ink(hx)=='#fff'?'#f4f0f4':'#2a2a2f';
+  return `<div class="cc${CH.sel.includes(hx)?' on':''}" data-h="${hx}" style="background:${hx};--chip:${hx};--dot:${k}" onclick="go('#/color/${hx.slice(1)}')"><span class="hit" onclick="event.stopPropagation();chSel('${hx}')"></span></div>`}).join('')).join('')}</div>`).join('<hr class="crule">')+`</div>`}
+function chSel(hx){
+ const i=CH.sel.indexOf(hx);if(i>=0)CH.sel.splice(i,1);else CH.sel.push(hx);
+ document.querySelectorAll('.cc[data-h="'+hx+'"]').forEach(e=>e.classList.toggle('on',i<0));
+ chTray()}
+function chTray(){
+ const t=document.getElementById('ctray');if(!t)return;
+ if(!CH.sel.length){t.style.display='none';return}
+ t.style.display='flex';
+ t.innerHTML=`<div class="strip">${CH.sel.slice(-8).map(c=>`<i style="background:${c}"></i>`).join('')}</div><span class="small mut">${CH.sel.length}</span><button onclick="chSave()">♡ Save</button><button class="go" onclick="chBrand()">Brand</button><button onclick="chClear()">✕</button>`}
+function chSave(){const s=store.get();CH.sel.forEach(h=>{if(!s.includes(h))s.unshift(h)});store.set(s);toast('Saved '+CH.sel.length+' color'+(CH.sel.length==1?'':'s'))}
+function chBrand(){const b=bstore.get();['p','s','a'].forEach((k,i)=>{if(CH.sel[i])b[k]=CH.sel[i]});bstore.set(b);toast('Set in Brand')}
+function chClear(){CH.sel=[];document.querySelectorAll('.cc.on').forEach(e=>e.classList.remove('on'));chTray()}
+
 // Router
 function route(){
- stopWorld();stopTry();const [a,b,c]=location.hash.slice(2).split('/');window.scrollTo(0,0);
+ stopWorld();stopTry();const [a,b,c]=location.hash.slice(2).split('/');if(window.__rt=='home')HOMEY=window.pageYOffset;window.scrollTo(0,0);
  if(a=='c')collection(b);else if(a=='color')detail(parse(b)||'#808080');else if(a=='saved')saved();else if(a=='brand')brand();else if(a=='feel')feel();else if(a=='photo')photo();else if(a=='tryon')tryon(b?parse(b):null);else if(a=='world')world(parse(b)||'#808080',c?decodeURIComponent(c):null);else home();
+ const isHome=!['c','color','saved','brand','feel','photo','tryon','world'].includes(a);window.__rt=isHome?'home':a;if(isHome&&HOMEY)window.scrollTo(0,HOMEY);
  const t=a=='color'?'mix':a=='saved'?'saved':a=='brand'?'brand':'explore';
  document.querySelectorAll('#tabs a').forEach(x=>x.classList.toggle('on',x.dataset.t==t))}
 window.addEventListener('hashchange',route);route();
