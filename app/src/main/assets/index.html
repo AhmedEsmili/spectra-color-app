@@ -120,6 +120,41 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 #ctray .strip i{width:26px;height:26px;border-radius:6px;flex:none;border:1px solid #ffffff22}
 #ctray button{padding:9px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:13px;white-space:nowrap}
 #ctray button.go{border-color:var(--acc);color:var(--acc)}
+
+.chip.on{border-color:var(--acc);color:var(--acc)}
+.covers{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;margin:0 -16px;padding-left:16px;padding-right:16px;scroll-snap-type:x proximity}
+.cover{flex:none;width:236px;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden;scroll-snap-align:start}
+.cvr{display:flex;height:104px}.cvr i{flex:1}
+.cover .cb{padding:12px 14px 14px}
+.cover .ct{font-family:Georgia,serif;font-size:18px;line-height:1.2}
+.ngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 6px}
+.nc i{display:block;height:56px;border-radius:10px;border:1px solid #ffffff14}
+.nc b{display:block;font-weight:400;font-size:12px;line-height:1.25;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nc span{display:block;font-size:10px;color:var(--mut)}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:0 0 12px}
+.wstrip{display:flex;height:92px}.wstrip i{flex:1}
+.wmeta{padding:10px 14px 12px}
+.wmeta b{font-weight:400;font-size:17px}
+.wmeta span{display:block;font-size:12px;color:var(--mut);margin:2px 0 8px}
+.wbtn{padding:7px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--acc);font-size:13px}
+.bstrip{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid #ffffff14}.bstrip i{flex:1}
+.lic{font-size:12px;color:var(--mut);white-space:pre-wrap;line-height:1.5}
+
+.sysprev{border-radius:20px;padding:16px;border:1px solid transparent;margin:10px 0}
+.sysprev .nav{display:flex;align-items:center;gap:12px;font-size:14px;margin-bottom:14px}
+.sysprev .dot{width:14px;height:14px;border-radius:50%}
+.sysprev h4{font-family:Georgia,serif;font-weight:400;font-size:24px;margin:0 0 6px}
+.sysprev p{margin:0 0 12px;font-size:14px}
+.sysprev .bt{display:inline-block;padding:10px 16px;border-radius:12px;font-size:14px;margin:0 8px 8px 0}
+.sysprev .inp{padding:11px 12px;border-radius:10px;font-size:14px;margin:4px 0 12px;border:1px solid}
+.sysprev .al{padding:9px 12px;border-radius:10px;font-size:13px;margin-bottom:6px}
+.sscale{display:flex;border-radius:10px;overflow:hidden;border:1px solid #ffffff14}
+.sscale i{flex:1;height:44px;position:relative}
+.sscale i.seed::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #000}
+.slab{display:flex;margin-top:3px}.slab span{flex:1;text-align:center;font-size:9px;color:var(--mut)}
+.srow2{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.srow2 i{width:22px;height:22px;border-radius:50%;border:1px solid #ffffff22;flex:none}
+.srow2 span{flex:1}.srow2 b{font-weight:400;color:var(--mut);font-size:13px}
 </style>
 </head>
 <body>
@@ -131,6 +166,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
   <a data-t="saved" onclick="tab('#/saved')"><b>♥</b>Saved</a>
 </nav>
 <div id="toast"></div>
+<script src="catalogs.js"></script>
 <script>
 const app=document.getElementById('app');
 const hx=n=>n.toString(16).padStart(2,'0');
@@ -176,8 +212,9 @@ const NAMES=`aliceblue f0f8ff antiquewhite faebd7 aquamarine 7fffd4 azure f0ffff
 const CSS=[];
 for(let i=0;i<NAMES.length;i+=2){const h='#'+NAMES[i+1];CSS.push({n:NAMES[i][0].toUpperCase()+NAMES[i].slice(1),h,l:lab(rgb(h))})}
 function nameOf(hex){const L=lab(rgb(hex));let best=null,bd=1e9;
- for(const c of CSS){const d=Math.hypot(c.l[0]-L[0],c.l[1]-L[1],c.l[2]-L[2]);if(d<bd){bd=d;best=c}}
- return (bd<1?'':'≈ ')+best.n}
+ const pool=POET.length?POET:CSS;
+ for(const c of pool){const a=c.l[0]-L[0],b=c.l[1]-L[1],d=c.l[2]-L[2],e=a*a+b*b+d*d;if(e<bd){bd=e;best=c}}
+ return (Math.sqrt(bd)<(POET.length?7:1)?'':'≈ ')+best.n}
 
 // Collections
 const COLS=[];
@@ -250,7 +287,7 @@ function brand(){
  const warn=[];
  for(const [vn,f] of VSIM.slice(1))for(const [[k1,n1],[k2,n2]] of pairs)if(dE(f(b[k1]),f(b[k2]))<15&&dE(b[k1],b[k2])>=15)warn.push(`${n1} and ${n2} look alike with ${vn}.`);
  if(warn.length)out+='<div class="sec">Heads up</div>'+warn.map(w=>`<div class="warn">${w}</div>`).join('');
- out+=`<button class="btn" onclick="go('#/tryon/${cols[0].slice(1)}')">Try on a real object</button>`;
+ out+=`<button class="btn" onclick="go('#/system/${(b.p||cols[0]).slice(1)}')">Build my brand system</button><button class="btn" onclick="go('#/tryon/${cols[0].slice(1)}')">Try on a real object</button>`;
  app.innerHTML=out}
 
 // Color friends: poetic companions, softened when the color is harsh
@@ -474,10 +511,12 @@ function home(){
  <div class="feat" style="background:linear-gradient(135deg,#d9c7a3,#7aa6a1);margin-bottom:12px" onclick="go('#/tryon')"><b>Try on a real object</b><span>Photo or camera: see a color on your wall, box or product</span></div>
  <div class="duo"><div class="feat" style="background:linear-gradient(135deg,#e8c37a,#d98a6c)" onclick="go('#/feel')"><b>Feel a color</b><span>Start from a feeling</span></div><div class="feat" style="background:linear-gradient(135deg,#8fb8c9,#9a8fc9)" onclick="go('#/photo')"><b>From a photo</b><span>Pick and read colors</span></div></div>
  <div class="daily" onclick="go('#/color/${d.h.slice(1)}')"><i style="background:${d.h}"></i><div><div class="small mut">COLOR OF THE DAY</div><div class="serif" style="font-size:22px">${d.n}</div><div class="small mut">${d.h.toUpperCase()}</div></div></div>
+ ${catalogRow()}
  ${chartBlock()}
  <h2 class="serif" style="font-size:22px;margin:4px 0 12px">Collections</h2>
  ${COLS.map(c=>{const n=Math.min(14,c.items.length),cs=range(0,n-1,1).map(i=>c.items[Math.round(i*(c.items.length-1)/(n-1))].h);
   return `<div class="card" onclick="go('#/c/${c.id}')"><div class="strip" style="background:linear-gradient(90deg,${cs.join(',')})"></div><div class="body"><div class="t">${c.name}</div><div class="small mut">${c.note} · ${c.items.length}</div></div></div>`}).join('')}
+ <div class="small mut" style="text-align:center;margin:18px 0" onclick="go('#/credits')">Credits &amp; licenses</div>
  </div><div id="ctray"></div>`;chTray()}
 function search(v){
  v=v.trim().toLowerCase();const res=document.getElementById('res'),cols=document.getElementById('cols');
@@ -486,6 +525,7 @@ function search(v){
  let out=[];const p=parse(v);if(p)out.push({h:p,n:p});
  const seen=new Set();
  for(const c of COLS)for(const i of c.items){if(i.n.toLowerCase().includes(v)||i.h.includes(v.replace('#',''))){const k=i.h+i.n;if(!seen.has(k)){seen.add(k);out.push(i)}}}
+ for(const pool of [POET,RIDG,WADA])for(const i of pool){if(out.length>=150)break;if(i.n.toLowerCase().includes(v)){const k=i.h+i.n;if(!seen.has(k)){seen.add(k);out.push({h:i.h,n:i.n})}}}
  res.innerHTML=out.length?grid(out.slice(0,150)):'<p class="mut">Nothing found. Try a hex like #3a7bd5 or a name like coral.</p>'}
 function collection(id){
  const c=COLS.find(x=>x.id==id);if(!c)return home();
@@ -496,7 +536,7 @@ function saved(){
  (s.length?grid(s.map(h=>({h,n:h})))+`<button class="btn" onclick="cp('${s.join(' ')}')">Copy all as list</button>`:'<p class="mut">Tap ♥ on any color to keep it here.</p>')}
 function detail(hex){
  last=hex;const [h,s,l]=rgb2hsl(rgb(hex));
- app.innerHTML=`${back()}<div class="big" id="big"><div class="n" id="nm"></div><div id="hxl"></div></div><button class="btn" style="margin-top:12px" onclick="go('#/world/'+last.slice(1))">✦ Enter this color</button><button class="btn" style="margin-top:10px" onclick="go('#/tryon/'+last.slice(1))">Try on a real object</button>
+ app.innerHTML=`${back()}<div class="big" id="big"><div class="n" id="nm"></div><div id="hxl"></div></div><button class="btn" style="margin-top:12px" onclick="go('#/world/'+last.slice(1))">✦ Enter this color</button><button class="btn" style="margin-top:10px" onclick="go('#/tryon/'+last.slice(1))">Try on a real object</button><button class="btn" style="margin-top:10px" onclick="go('#/system/'+last.slice(1))">Build a brand system</button>
  <div class="sl"><label>Hue</label><input type="range" id="H" min="0" max="360" value="${Math.round(h)}" oninput="slide()">
  <label>Saturation</label><input type="range" id="S" min="0" max="100" value="${Math.round(s)}" oninput="slide()">
  <label>Lightness</label><input type="range" id="L" min="0" max="100" value="${Math.round(l)}" oninput="slide()"></div>
@@ -520,7 +560,7 @@ function info(hex){
  const hr=(t,arr)=>`<div class="sec">${t}</div><div class="hrow">${arr.map(x=>{const q=hsl(x[0],x[1],x[2]);return `<div onclick="go('#/color/${q.slice(1)}')"><i style="background:${q}"></i><b>${q.toUpperCase()}</b></div>`}).join('')}</div>`;
  const w=contrast(c,[255,255,255]),b=contrast(c,[0,0,0]);
  const fav=store.get().includes(hex);
- return friendsSec(hex)+symSec(hex)+`<div class="sec">Values · tap to copy</div>`+
+ return friendsSec(hex)+historySec(hex)+symSec(hex)+`<div class="sec">Values · tap to copy</div>`+
  row('HEX',hex.toUpperCase())+row('RGB',`${c[0]}, ${c[1]}, ${c[2]}`)+row('HSL',`${R(h)}°, ${R(s)}%, ${R(l)}%`)+
  row('HSV',`${R(v[0])}°, ${R(v[1])}%, ${R(v[2])}%`)+row('CMYK',k.map(R).join(', '))+row('LAB',L.map(R).join(', '))+
  `<div class="sec">Readability</div><div class="row"><span>White text</span><b style="font-weight:500">${w.toFixed(1)}:1 ${w>=7?'AAA':w>=4.5?'AA':w>=3?'Large only':'Fail'}</b></div>
@@ -919,11 +959,201 @@ function chSave(){const s=store.get();CH.sel.forEach(h=>{if(!s.includes(h))s.uns
 function chBrand(){const b=bstore.get();['p','s','a'].forEach((k,i)=>{if(CH.sel[i])b[k]=CH.sel[i]});bstore.set(b);toast('Set in Brand')}
 function chClear(){CH.sel=[];document.querySelectorAll('.cc.on').forEach(e=>e.classList.remove('on'));chTray()}
 
+// Catalogues: historic and open color collections (sources and licenses on the Credits screen)
+const CATS=window.CAT||{poet:[],ridgway:[],wada:{c:[],p:[]},oc:{},brewer:[]};
+const mkc=(a)=>{const h='#'+a[0];return {h,n:a[1],x:a[2],l:lab(rgb(h))}};
+const POET=CATS.poet.map(mkc),RIDG=CATS.ridgway.map(mkc),WADA=CATS.wada.c.map(mkc),WPAL=CATS.wada.p;
+function nearest(pool,hex){const L=lab(rgb(hex));let best=null,bd=1e9;
+ for(const c of pool){const a=c.l[0]-L[0],b=c.l[1]-L[1],d=c.l[2]-L[2],e=a*a+b*b+d*d;if(e<bd){bd=e;best=c}}
+ return best?{c:best,de:Math.sqrt(bd)}:null}
+const pick=(arr,n)=>range(0,n-1,1).map(i=>arr[Math.round(i*(arr.length-1)/(n-1))]);
+const CATALOGS=[
+ {id:'wada',name:'A Dictionary of Colour Combinations',by:'Sanzo Wada',note:()=>WPAL.length+' palettes of two, three and four colors',
+  cover:()=>{const i=Math.floor(Date.now()/864e5)%WPAL.length;return WPAL[i].map(k=>WADA[k].h)}},
+ {id:'ridgway',name:'Color Standards and Color Nomenclature',by:'Robert Ridgway · 1912',note:()=>RIDG.length.toLocaleString()+' named colors on 53 plates',
+  cover:()=>pick(RIDG.map(c=>c.h),12)},
+ {id:'poet',name:'The Namebook',by:'David Aerne’s color-name-list',note:()=>POET.length.toLocaleString()+' evocative color names',
+  cover:()=>pick([...POET].sort((a,b)=>rgb2hsl(rgb(a.h))[0]-rgb2hsl(rgb(b.h))[0]).map(c=>c.h),12)},
+ {id:'oc',name:'Open Color',by:'heeyeun',note:()=>'13 hues in 10 steps, made for interface design',
+  cover:()=>Object.keys(CATS.oc).filter(k=>CATS.oc[k].length==10).map(k=>'#'+CATS.oc[k][5])},
+ {id:'brewer',name:'ColorBrewer',by:'Cynthia Brewer',note:()=>CATS.brewer.length+' palettes for maps and charts',
+  cover:()=>{const b=CATS.brewer.find(x=>x[1]=='Spectral');return (b?b[2]:[]).map(h=>'#'+h)}}];
+function catalogRow(){
+ if(!POET.length&&!RIDG.length&&!WADA.length)return '';
+ return `<div class="hd" style="display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 8px"><h2 class="serif" style="font-size:22px;margin:0">Catalogues</h2><span class="small mut">Swipe to explore</span></div><div class="covers">`+
+ CATALOGS.map(c=>{const cs=c.cover();return `<div class="cover" onclick="go('#/cat/${c.id}')"><div class="cvr">${cs.map(h=>`<i style="background:${h}"></i>`).join('')}</div><div class="cb"><div class="ct">${c.name}</div><div class="small mut" style="margin-top:4px">${c.by}</div><div class="small mut">${c.note()}</div></div></div>`}).join('')+`</div>`}
+const ngrid=items=>'<div class="ngrid">'+items.map(i=>`<div class="nc" onclick="go('#/color/${i.h.slice(1)}')"><i style="background:${i.h}"></i><b>${i.n}</b>${i.x?`<span>${i.x}</span>`:''}</div>`).join('')+'</div>';
+function wadaCard(i){
+ const p=WPAL[i];
+ return `<div class="wcard"><div class="wstrip">${p.map(k=>`<i style="background:${WADA[k].h}" onclick="go('#/color/${WADA[k].h.slice(1)}')"></i>`).join('')}</div><div class="wmeta"><b class="serif">No. ${i+1}</b><span>${p.map(k=>WADA[k].n).join(' · ')}</span><button class="wbtn" onclick="wadaBrand(${i})">Use in Brand</button></div></div>`}
+function wadaBrand(i){const b=bstore.get();['p','s','a'].forEach((k,j)=>{if(WPAL[i][j])b[k]=WADA[WPAL[i][j]].h});bstore.set(b);toast('Set in Brand')}
+let WV={f:0,q:'',n:30};
+function wadaList(){
+ const q=WV.q.trim().toLowerCase();
+ const list=WPAL.map((p,i)=>i).filter(i=>(WV.f==0||WPAL[i].length==WV.f+1)&&(!q||WPAL[i].some(k=>WADA[k].n.toLowerCase().includes(q))));
+ document.getElementById('wlist').innerHTML=list.length?list.slice(0,WV.n).map(wadaCard).join('')+(list.length>WV.n?`<button class="btn" onclick="WV.n+=30;wadaList()">Show more · ${list.length-WV.n} left</button>`:''):'<p class="mut">No palette has that color. Try “Sienna” or “Pink”.</p>';
+ ['All','Pairs','Triads','Quads'].forEach((t,i)=>{const e=document.getElementById('wf'+i);if(e)e.classList.toggle('on',WV.f==i)})}
+function wadaView(){
+ WV={f:0,q:'',n:30};
+ app.innerHTML=`${back()}<h2 class="serif">A Dictionary of Colour Combinations</h2><div class="mut">Sanzo Wada’s pairings, trios and quartets. ${WPAL.length} palettes from ${WADA.length} colors. Tap a stripe to open it.</div>
+ <input class="search" placeholder="Find a color, e.g. Sienna" oninput="WV.q=this.value;WV.n=30;wadaList()" autocomplete="off">
+ <div class="chips">${['All','Pairs','Triads','Quads'].map((t,i)=>`<span class="chip" id="wf${i}" onclick="WV.f=${i};WV.n=30;wadaList()">${t}</span>`).join('')}</div><div id="wlist"></div>`;wadaList()}
+let RQ='';
+function ridgList(){
+ const q=RQ.trim().toLowerCase(),items=RIDG.filter(c=>!q||c.n.toLowerCase().includes(q));
+ let out='',cur=null,buf=[];
+ const flush=()=>{if(buf.length)out+=`<div class="sec">Plate ${cur}</div>`+ngrid(buf);buf=[]};
+ for(const c of items){if(c.x!==cur){flush();cur=c.x}buf.push({h:c.h,n:c.n})}
+ flush();
+ document.getElementById('rlist').innerHTML=out||'<p class="mut">No color with that name.</p>'}
+function ridgView(){
+ RQ='';
+ app.innerHTML=`${back()}<h2 class="serif">Color Standards and Color Nomenclature</h2><div class="mut">Robert Ridgway’s 1912 catalogue: ${RIDG.length.toLocaleString()} named colors, shown in the order of the plates. Names are kept exactly as he published them.</div>
+ <input class="search" placeholder="Find a name, e.g. Absinthe" oninput="RQ=this.value;ridgList()" autocomplete="off"><div id="rlist"></div>`;ridgList()}
+const FAM=['Reds','Oranges','Yellows','Greens','Teals','Blues','Purples','Pinks','Neutrals'];
+let PV={f:0,q:'',n:90,ready:false};
+function famOf(c){const o=c.o;if(o[1]<.035)return 8;const h=o[2];return h>=350||h<40?0:h<75?1:h<110?2:h<170?3:h<215?4:h<265?5:h<325?6:7}
+function poetList(){
+ const q=PV.q.trim().toLowerCase();
+ const list=POET.filter(c=>(PV.f==-1||famOf(c)==PV.f)&&(!q||c.n.toLowerCase().includes(q)));
+ document.getElementById('plist').innerHTML=list.length?ngrid(list.slice(0,PV.n))+(list.length>PV.n?`<button class="btn" onclick="PV.n+=90;poetList()">Show more · ${list.length-PV.n} left</button>`:''):'<p class="mut">No name matches.</p>';
+ document.querySelectorAll('.pf').forEach(e=>e.classList.toggle('on',+e.dataset.f==PV.f))}
+function poetView(){
+ if(!PV.ready){POET.forEach(c=>{c.o=hex2ok(c.h);c.f=famOf(c)});POET.sort((a,b)=>(a.f-b.f)||(b.o[0]-a.o[0]));PV.ready=true}
+ PV={f:-1,q:'',n:90,ready:true};
+ app.innerHTML=`${back()}<h2 class="serif">The Namebook</h2><div class="mut">${POET.length.toLocaleString()} evocative names, hand-picked from David Aerne’s color-name-list. Every color in Spectra is named from here.</div>
+ <input class="search" placeholder="Search a name, e.g. ocean" oninput="PV.q=this.value;PV.n=90;poetList()" autocomplete="off">
+ <div class="chips"><span class="chip pf" data-f="-1" onclick="PV.f=-1;PV.n=90;poetList()">All</span>${FAM.map((t,i)=>`<span class="chip pf" data-f="${i}" onclick="PV.f=${i};PV.n=90;poetList()">${t}</span>`).join('')}</div><div id="plist"></div>`;poetList()}
+function ocView(){
+ const keys=Object.keys(CATS.oc).filter(k=>CATS.oc[k].length==10);
+ app.innerHTML=`${back()}<h2 class="serif">Open Color</h2><div class="mut">Thirteen hues in ten steps each, made for interface design. Step 0 is the lightest, 9 the deepest.</div>`+
+ keys.map(k=>`<div class="sec">${k}</div><div class="bstrip" style="height:46px">${CATS.oc[k].map((h,i)=>`<i style="background:#${h}" onclick="go('#/color/${h}')"></i>`).join('')}</div>`).join('')}
+function brewerView(){
+ const groups=[...new Set(CATS.brewer.map(b=>b[0]))];
+ const note={Sequential:'Ordered from light to dark, for data that runs low to high.','Single hue':'One hue, light to dark.',Diverging:'Two hues meeting at a pale midpoint, for data that goes both ways.',Qualitative:'Distinct colors with no order, for categories.'};
+ app.innerHTML=`${back()}<h2 class="serif">ColorBrewer</h2><div class="mut">Cynthia Brewer’s palettes for maps and charts, shown at their largest size. Tap a stripe to open that color.</div>`+
+ groups.map(g=>`<div class="sec">${g}</div><div class="small mut" style="margin:-4px 0 8px">${note[g]||''}</div>`+CATS.brewer.filter(b=>b[0]==g).map(b=>`<div style="margin-bottom:12px"><div class="small" style="margin-bottom:4px">${b[1]}</div><div class="bstrip">${b[2].map(h=>`<i style="background:#${h}" onclick="go('#/color/${h}')"></i>`).join('')}</div></div>`).join('')).join('')}
+function catView(id){
+ if(id=='wada')wadaView();else if(id=='ridgway')ridgView();else if(id=='poet')poetView();else if(id=='oc')ocView();else if(id=='brewer')brewerView();else home()}
+// From the masters: where this color sits in historic catalogues
+function historySec(hex){
+ if(!RIDG.length&&!WADA.length)return '';
+ const r=nearest(RIDG,hex),w=nearest(WADA,hex);
+ const near=de=>de<4?'A near match.':de<9?'A close relative.':'The closest in the book.';
+ const row=(k,c,de)=>`<div class="fr" onclick="go('#/color/${c.h.slice(1)}')"><i style="background:${c.h}"></i><div><div class="tt">${c.n}</div><div class="small mut">${k}</div><div class="ln">${near(de)}</div></div></div>`;
+ let o=`<div class="sec">From the masters</div>`;
+ if(r)o+=row('Ridgway, 1912 · Plate '+r.c.x,r.c,r.de);
+ if(w){o+=row('Sanzo Wada’s Dictionary',w.c,w.de);
+  const wi=WADA.indexOf(w.c),ps=[];WPAL.forEach((p,i)=>{if(p.includes(wi))ps.push(i)});
+  if(ps.length)o+=`<div class="small mut" style="margin:12px 0 8px">Wada pairs ${w.c.n} with:</div>`+ps.slice(0,3).map(wadaCard).join('')}
+ return o}
+const MITTXT='Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.';
+function credits(){
+ const L=[
+  ['The Namebook','David Aerne’s color-name-list (github.com/meodai/color-names), a hand-picked subset of 5,000 names, a few removed for tone. MIT License, Copyright (c) 2017 David Aerne.'],
+  ['A Dictionary of Colour Combinations','Colors and palettes from the book by Sanzo Wada (1883–1967), published by Seigensha Art. Digitized by Dain Blodorn Kim (github.com/dblodorn/sanzo-wada, MIT, Copyright (c) 2024 Dain Blodorn) and corrected by Matt DesLauriers (github.com/mattdesl/dictionary-of-colour-combinations, MIT, Copyright (c) 2020 Matt DesLauriers).'],
+  ['Color Standards and Color Nomenclature','Robert Ridgway, Washington DC, 1912, in the public domain in the United States. Digitized from the plates by davo and meodai (github.com/davo/Color-Standards-and-Color-Nomenclature, MIT license per its package file). Historical names are kept as published.'],
+  ['Open Color','heeyeun (github.com/yeun/open-color). MIT License, Copyright (c) 2016 heeyeun.'],
+  ['ColorBrewer','This product includes color specifications and designs developed by Cynthia Brewer (colorbrewer.org). Distributed under the Apache License 2.0 (apache.org/licenses/LICENSE-2.0) via github.com/axismaps/colorbrewer.'],
+  ['Scientific colormaps','Viridis, Plasma and Magma by Nathaniel Smith and Stéfan van der Walt, CC0.'],
+  ['Symbolism','Color symbolism is paraphrased from Jungian alchemy (Ehlers, 2024, Journal of Sandplay Therapy), Goethe, Kandinsky and chakra traditions, and from Jonauskaite et al. (2020). For reflection, not diagnosis.']];
+ app.innerHTML=`${back()}<h2 class="serif">Credits & licenses</h2><div class="mut">Spectra stands on generous work. Thank you to everyone below.</div>`+
+ L.map(x=>`<div class="sec">${x[0]}</div><div style="font-size:14px;line-height:1.5">${x[1]}</div>`).join('')+
+ `<div class="sec">MIT License text</div><div class="lic">${MITTXT}</div><div class="small mut" style="margin-top:18px">Pantone, RAL, NCS and Munsell are proprietary systems and are not used or imitated here.</div>`}
+
+// Brand system: scales, roles and contrast-checked light and dark themes from one color
+const SYSL=[.975,.945,.89,.82,.74,.66,.57,.48,.40,.32,.23],SYSN=[.985,.965,.92,.86,.76,.66,.55,.45,.36,.27,.18],SYSK=[50,100,200,300,400,500,600,700,800,900,950];
+function mkScale(seed,neutralHue){
+ if(neutralHue!==undefined){return {steps:SYSN.map(L=>ok2hex(L,.011,neutralHue)),seed:-1}}
+ const o=hex2ok(seed),Ls=o[0],Cs=o[1],h=o[2],peak=clampN(Ls,.45,.72);
+ const steps=SYSL.map(L=>ok2hex(L,Cs*Math.max(.1,1-Math.pow((L-peak)/.55,2)),h));
+ let bi=0,bd=9;SYSL.forEach((L,i)=>{const d=Math.abs(L-Ls);if(d<bd){bd=d;bi=i}});
+ steps[bi]=seed;return {steps,seed:bi}}
+const cr=(a,b)=>contrast(rgb(a),rgb(b));
+const firstPass=(list,fn)=>{for(const c of list)if(fn(c))return c;return null};
+function sysScales(seed,sec,acc){
+ const h=hex2ok(seed)[2];
+ return {p:mkScale(seed),s:mkScale(sec),a:mkScale(acc),n:mkScale(null,h),
+  success:mkScale(ok2hex(.58,.15,150)),warning:mkScale(ok2hex(.62,.15,80)),danger:mkScale(ok2hex(.57,.19,25)),info:mkScale(ok2hex(.58,.14,240))}}
+function sysRoles(S){
+ const P=S.p.steps,N=S.n.steps,W='#ffffff';
+ const roles={light:{},dark:{}},Lr=roles.light,Dr=roles.dark;
+ Lr.bg=N[0];Lr.surface=W;Lr.border=N[2];Lr.text=N[10];
+ Lr.muted=firstPass([N[5],N[6],N[7],N[8],N[9]],c=>cr(c,Lr.bg)>=4.5&&cr(c,Lr.surface)>=4.5)||N[10];
+ const lbtn=sc=>{const st=sc.steps;
+  for(const c of [st[sc.seed],...st.slice(sc.seed+1)]){if(cr(c,N[0])<1.5)continue;
+   if(cr(c,W)>=4.5)return {bg:c,on:W};if(cr(c,N[10])>=4.5)return {bg:c,on:N[10]}}
+  return {bg:st[10],on:W}};
+ Lr.primary=lbtn(S.p);Lr.secondary=lbtn(S.s);Lr.accent=lbtn(S.a);
+ Lr.link=firstPass(P.slice(4),c=>cr(c,Lr.bg)>=4.5&&cr(c,Lr.surface)>=4.5)||P[10];
+ Lr.focus=firstPass(S.a.steps.slice(3),c=>cr(c,Lr.bg)>=3&&cr(c,Lr.surface)>=3)||S.a.steps[10];
+ Dr.bg=N[10];Dr.surface=N[9];Dr.border=N[8];Dr.text=N[0];
+ Dr.muted=firstPass([N[4],N[3],N[2],N[1]],c=>cr(c,Dr.bg)>=4.5&&cr(c,Dr.surface)>=4.5)||N[0];
+ const dbtn=sc=>{const st=sc.steps,cands=[st[sc.seed],...st.slice(3,8)];
+  for(const c of cands){if(cr(c,Dr.bg)>=3){if(cr(c,N[10])>=4.5)return {bg:c,on:N[10]};if(cr(c,W)>=4.5)return {bg:c,on:W}}}
+  return {bg:st[4],on:N[10]}};
+ Dr.primary=dbtn(S.p);Dr.secondary=dbtn(S.s);Dr.accent=dbtn(S.a);
+ Dr.link=firstPass([P[3],P[2],P[1],P[4],P[0]],c=>cr(c,Dr.bg)>=4.5&&cr(c,Dr.surface)>=4.5)||P[0];
+ Dr.focus=firstPass(S.a.steps.slice(2,8),c=>cr(c,Dr.bg)>=3&&cr(c,Dr.surface)>=3)||S.a.steps[3];
+ for(const k of ['success','warning','danger','info']){const st=S[k].steps;
+  const lt=st[1],lf=firstPass(st.slice(6),c=>cr(c,lt)>=4.5&&cr(c,Lr.bg)>=4.5)||st[10];Lr[k]={fg:lf,tint:lt};
+  const dt=st[9],df=firstPass(st.slice(1,6).reverse(),c=>cr(c,dt)>=4.5&&cr(c,Dr.bg)>=4.5)||st[0];Dr[k]={fg:df,tint:dt}}
+ return roles}
+function sysChecks(R){
+ const out=[];
+ for(const m of ['light','dark']){const r=R[m],M=m=='light'?'Light':'Dark';
+  const add=(t,a,b,min)=>{const v=cr(a,b);out.push({m,t:M+' · '+t,v,min,ok:v>=min})};
+  add('Text on background',r.text,r.bg,7);add('Text on surface',r.text,r.surface,7);
+  add('Muted text on background',r.muted,r.bg,4.5);add('Muted text on surface',r.muted,r.surface,4.5);
+  add('Primary button text',r.primary.on,r.primary.bg,4.5);add('Secondary button text',r.secondary.on,r.secondary.bg,4.5);add('Accent button text',r.accent.on,r.accent.bg,4.5);
+  add('Link on background',r.link,r.bg,4.5);add('Link on surface',r.link,r.surface,4.5);
+  add('Focus ring on background',r.focus,r.bg,3);add('Primary button against background',r.primary.bg,r.bg,1.5);
+  for(const k of ['success','warning','danger','info']){add(k[0].toUpperCase()+k.slice(1)+' text on its tint',r[k].fg,r[k].tint,4.5);add(k[0].toUpperCase()+k.slice(1)+' text on background',r[k].fg,r.bg,4.5)}}
+ return out}
+let SYS=null;
+function sysSeeds(hex){
+ const b=bstore.get(),f=friends(hex),g=k=>(f.find(x=>x[0]==k)||f[0])[2];
+ if(b.p&&b.p==hex&&b.s&&b.a)return [hex,b.s,b.a,true];
+ return [hex,g('whisper'),g('gold'),false]}
+function sysData(hex){
+ const sd=sysSeeds(hex),S=sysScales(sd[0],sd[1],sd[2]),R=sysRoles(S),C=sysChecks(R);
+ return {hex,seeds:sd,S,R,C}}
+function system(hex){
+ const h=hex||bstore.get().p||last||'#3a7bd5';
+ SYS=sysData(h);SYS.mode=SYS.mode||'light';
+ const d=SYS,pass=d.C.filter(x=>x.ok).length;
+ const labels={p:'Primary',s:'Secondary',a:'Accent',n:'Neutral'};
+ app.innerHTML=`${back()}<h2 class="serif">Brand system</h2><div class="mut">A full set of scales, roles and light and dark themes, built from <b style="font-weight:500;color:var(--tx)">${nameOf(h)}</b>. Every text color is checked for contrast.</div>
+ <div class="sec">Seeds</div><div class="hrow">${d.seeds.slice(0,3).map((c,i)=>`<div onclick="go('#/color/${c.slice(1)}')"><i style="background:${c}"></i><b>${['Primary','Secondary','Accent'][i]}</b></div>`).join('')}</div>
+ <div class="small mut" style="margin:-4px 0 6px">${d.seeds[3]?'Taken from your Brand tab.':'Secondary and accent come from this color’s Whisper and Golden Thread. Set your own in the Brand tab.'}</div>
+ <div class="sec">Preview</div><div class="chips"><span class="chip sm" data-m="light" onclick="sysMode('light')">Light</span><span class="chip sm" data-m="dark" onclick="sysMode('dark')">Dark</span></div><div id="sysprev"></div>
+ <div class="sec">Contrast checks</div><div class="serif" style="font-size:20px">${pass==d.C.length?'All '+d.C.length+' checks pass':pass+' of '+d.C.length+' checks pass'}</div>
+ <details style="margin-top:8px"><summary class="small mut">See every pair</summary>${d.C.map(x=>`<div class="row"><span style="font-size:13px">${x.t}</span><b style="font-weight:500;font-size:13px;color:${x.ok?'var(--tx)':'#e88'}">${x.v.toFixed(1)}:1 ${x.ok?'✓':'✗ needs '+x.min}</b></div>`).join('')}</details>
+ <div id="sysroles"></div>
+ <div class="sec">Scales · tap a step to copy</div>`+
+ ['p','s','a','n'].map(k=>`<div style="margin-bottom:14px"><div class="small" style="margin-bottom:4px">${labels[k]}</div><div class="sscale">${d.S[k].steps.map((c,i)=>`<i class="${i==d.S[k].seed?'seed':''}" style="background:${c}" onclick="cp('${c.toUpperCase()}')"></i>`).join('')}</div><div class="slab">${SYSK.map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('')+
+ `<div class="sec">Signals</div>`+['success','warning','danger','info'].map(k=>`<div style="margin-bottom:12px"><div class="small" style="margin-bottom:4px">${k[0].toUpperCase()+k.slice(1)}</div><div class="sscale">${d.S[k].steps.map(c=>`<i style="background:${c}" onclick="cp('${c.toUpperCase()}')"></i>`).join('')}</div></div>`).join('')+
+ `<div class="small mut" style="margin-top:14px">Scales are built in OKLCH, so each step looks evenly spaced. Your seed color sits in the scale exactly as you chose it, marked with a dot.</div>`;
+ sysMode(SYS.mode)}
+function sysMode(m){
+ if(!SYS)return;SYS.mode=m;const r=SYS.R[m];
+ document.querySelectorAll('.chip.sm').forEach(e=>e.classList.toggle('on',e.dataset.m==m));
+ const sg=k=>`<div class="al" style="background:${r[k].tint};color:${r[k].fg}">${k[0].toUpperCase()+k.slice(1)}: a short message in this signal color.</div>`;
+ document.getElementById('sysprev').innerHTML=`<div class="sysprev" style="background:${r.bg};color:${r.text};border-color:${r.border}">
+  <div class="nav"><span class="dot" style="background:${r.primary.bg}"></span><b>Your brand</b><span style="color:${r.link};margin-left:auto">Link</span><span style="color:${r.muted}">About</span></div>
+  <div style="background:${r.surface};border:1px solid ${r.border};border-radius:16px;padding:14px;margin-bottom:12px">
+   <h4>A headline that reads clearly</h4><p style="color:${r.muted}">Supporting text in the muted color, checked against this background.</p>
+   <span class="bt" style="background:${r.primary.bg};color:${r.primary.on}">Primary</span><span class="bt" style="background:${r.secondary.bg};color:${r.secondary.on}">Secondary</span><span class="bt" style="background:${r.accent.bg};color:${r.accent.on}">Accent</span>
+   <div class="inp" style="border-color:${r.border};color:${r.muted};box-shadow:0 0 0 3px ${r.focus}">Input with a focus ring</div></div>
+  ${['success','warning','danger','info'].map(sg).join('')}</div>`;
+ const rows=[['Background',r.bg],['Surface',r.surface],['Border',r.border],['Text',r.text],['Muted text',r.muted],['Primary',r.primary.bg],['On primary',r.primary.on],['Secondary',r.secondary.bg],['On secondary',r.secondary.on],['Accent',r.accent.bg],['On accent',r.accent.on],['Link',r.link],['Focus ring',r.focus]];
+ document.getElementById('sysroles').innerHTML=`<div class="sec">Roles · ${m=='light'?'light':'dark'} · tap to copy</div>`+rows.map(x=>`<div class="srow2" onclick="cp('${x[1].toUpperCase()}')"><i style="background:${x[1]}"></i><span>${x[0]}</span><b>${x[1].toUpperCase()}</b></div>`).join('')}
+
 // Router
 function route(){
  stopWorld();stopTry();const [a,b,c]=location.hash.slice(2).split('/');if(window.__rt=='home')HOMEY=window.pageYOffset;window.scrollTo(0,0);
- if(a=='c')collection(b);else if(a=='color')detail(parse(b)||'#808080');else if(a=='saved')saved();else if(a=='brand')brand();else if(a=='feel')feel();else if(a=='photo')photo();else if(a=='tryon')tryon(b?parse(b):null);else if(a=='world')world(parse(b)||'#808080',c?decodeURIComponent(c):null);else home();
- const isHome=!['c','color','saved','brand','feel','photo','tryon','world'].includes(a);window.__rt=isHome?'home':a;if(isHome&&HOMEY)window.scrollTo(0,HOMEY);
+ if(a=='c')collection(b);else if(a=='color')detail(parse(b)||'#808080');else if(a=='saved')saved();else if(a=='brand')brand();else if(a=='feel')feel();else if(a=='photo')photo();else if(a=='tryon')tryon(b?parse(b):null);else if(a=='cat')catView(b);else if(a=='system')system(b?parse(b):null);else if(a=='credits')credits();else if(a=='world')world(parse(b)||'#808080',c?decodeURIComponent(c):null);else home();
+ const isHome=!['c','color','saved','brand','feel','photo','tryon','world','cat','credits','system'].includes(a);window.__rt=isHome?'home':a;if(isHome&&HOMEY)window.scrollTo(0,HOMEY);
  const t=a=='color'?'mix':a=='saved'?'saved':a=='brand'?'brand':'explore';
  document.querySelectorAll('#tabs a').forEach(x=>x.classList.toggle('on',x.dataset.t==t))}
 window.addEventListener('hashchange',route);route();
